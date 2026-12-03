@@ -1,5 +1,5 @@
 import { For, Show, createSignal } from "solid-js";
-import { project, type PreviewKind } from "./project";
+import { installMethods, project, type InstallMethod, type PreviewKind } from "./project";
 import "./app.css";
 
 export type Page = "home" | "docs" | "examples" | "missing";
@@ -80,6 +80,12 @@ function Home() {
         )}</For>
       </section>
 
+      <section class="home-install" id="install">
+        <div class="install-heading"><p class="eyebrow">INSTALL</p><h2>Choose your package manager.</h2><p>Install the CPU build. Add the signed ApiPlant repository once for apt or pacman; Kale model weights download on first use.</p></div>
+        <div class="install-grid"><For each={installMethods}>{(method) => <InstallCard method={method} />}</For></div>
+        <p class="install-more">NVIDIA CUDA packages and runtime details: <a href="/docs#install">installation notes →</a></p>
+      </section>
+
       <section class="home-start">
         <div><h2>Run it locally</h2><p>Start the server, then open the browser tool at <code>127.0.0.1:8080</code>.</p></div>
         <pre><code>{project.serve}</code></pre>
@@ -87,6 +93,10 @@ function Home() {
       </section>
     </>
   );
+}
+
+function InstallCard(props: { method: InstallMethod }) {
+  return <article class="install-card"><header><h3>{props.method.label}</h3><span>{props.method.platform}</span></header><pre><code>{props.method.code}</code></pre></article>;
 }
 
 function Preview(props: { kind: PreviewKind; expanded?: boolean }) {
@@ -154,6 +164,9 @@ function Docs() {
           <section id={section.id}>
             <h2>{section.title}</h2>
             <p>{section.text}</p>
+            <Show when={section.installMethods?.length}>
+              <div class="install-grid docs-install-grid"><For each={section.installMethods}>{(method) => <InstallCard method={method} />}</For></div>
+            </Show>
             <Show when={section.code}><pre><code>{section.code}</code></pre></Show>
             <Show when={section.routes?.length}>
               <dl class="routes"><For each={section.routes}>{(route) => (<div><dt><code>{route[0]}</code></dt><dd>{route[1]}</dd></div>)}</For></dl>

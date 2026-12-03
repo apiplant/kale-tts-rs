@@ -1,6 +1,7 @@
 export type PreviewKind = "speech" | "document" | "emoji";
+export type InstallMethod = { label: string; platform: string; code: string };
 type Link = { label: string; href: string };
-type Section = { id: string; title: string; text: string; code?: string; routes?: [string, string][]; links?: Link[] };
+type Section = { id: string; title: string; text: string; code?: string; installMethods?: InstallMethod[]; routes?: [string, string][]; links?: Link[] };
 type Project = {
   name: string; kind: PreviewKind; headline: string; description: string;
   exampleTitle: string; exampleHeading: string; exampleDescription: string;
@@ -8,6 +9,24 @@ type Project = {
   modelLabel: string; modelUrl: string;
   features: { title: string; text: string }[]; docs: Section[];
 };
+
+export const installMethods: InstallMethod[] = [
+  { label: "Homebrew", platform: "macOS Apple Silicon · Linux", code: "brew tap apiplant/tap\nbrew install apiplant/tap/kale-tts" },
+  { label: "Debian / Ubuntu", platform: "amd64 · arm64", code: `curl -fsSL https://apt.apiplant.com/apiplant-archive-keyring.gpg \\
+  | sudo tee /usr/share/keyrings/apiplant.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com stable main' \\
+  | sudo tee /etc/apt/sources.list.d/apiplant.list >/dev/null
+sudo apt update
+sudo apt install kale-tts` },
+  { label: "Arch Linux", platform: "x86_64", code: `curl -fsSL https://apiplant.github.io/pacman/apiplant.gpg -o /tmp/apiplant.gpg
+keyid=$(gpg --show-keys --with-colons /tmp/apiplant.gpg | awk -F: '/^pub:/ {print $5; exit}')
+sudo pacman-key --add /tmp/apiplant.gpg
+sudo pacman-key --finger "$keyid" \\
+  && sudo pacman-key --lsign-key "$keyid"
+printf '\\n[apiplant]\\nSigLevel = Required DatabaseOptional\\nServer = https://apiplant.github.io/pacman/$arch\\n' \\
+  | sudo tee -a /etc/pacman.conf >/dev/null
+sudo pacman -Sy kale-tts` },
+];
 
 export const project: Project = {
   name: "kale-tts-rs", kind: "speech",
@@ -27,24 +46,7 @@ export const project: Project = {
     { title: "WAV output", text: "Generate 24 kHz mono audio and play or download it in the local browser tool." },
   ],
   docs: [
-    { id: "install", title: "Install with a package manager", text: "Install the CPU build with Homebrew, apt, or pacman. Add the signed ApiPlant repository once for apt or pacman; model weights download to your user cache on first use. Linux x86_64 users with an NVIDIA driver and CUDA 12.1 runtime can install kale-tts-cuda with apt or pacman.",
-      code: `# macOS Apple Silicon or Linux
-brew tap apiplant/tap
-brew install apiplant/tap/kale-tts
-
-# Debian or Ubuntu
-curl -fsSL https://apt.apiplant.com/apiplant-archive-keyring.gpg | sudo tee /usr/share/keyrings/apiplant.gpg >/dev/null
-echo 'deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com stable main' | sudo tee /etc/apt/sources.list.d/apiplant.list >/dev/null
-sudo apt update
-sudo apt install kale-tts
-
-# Arch Linux
-curl -fsSL https://apiplant.github.io/pacman/apiplant.gpg -o /tmp/apiplant.gpg
-keyid=$(gpg --show-keys --with-colons /tmp/apiplant.gpg | awk -F: '/^pub:/ {print $5; exit}')
-sudo pacman-key --add /tmp/apiplant.gpg
-sudo pacman-key --finger "$keyid" && sudo pacman-key --lsign-key "$keyid"
-printf '\\n[apiplant]\\nSigLevel = Required DatabaseOptional\\nServer = https://apiplant.github.io/pacman/$arch\\n' | sudo tee -a /etc/pacman.conf >/dev/null
-sudo pacman -Sy kale-tts` },
+    { id: "install", title: "Install with a package manager", text: "Install the CPU build with Homebrew, apt, or pacman. Add the signed ApiPlant repository once for apt or pacman; model weights download to your user cache on first use. Linux x86_64 users with an NVIDIA driver and CUDA 12.1 runtime can install kale-tts-cuda with apt or pacman.", installMethods },
     { id: "source-build", title: "Build from source", text: "From the project checkout, build the local tool bundle before compiling the binary. Add --features cuda for the NVIDIA build. The executable is target/release/kale-tts.",
       code: "pnpm --dir studio install --frozen-lockfile\npnpm --dir studio build\ncargo build --release --locked" },
     { id: "cli", title: "CLI", text: "Nano is the default model. List voices for the selected model before choosing a voice ID.",
