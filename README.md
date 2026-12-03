@@ -14,7 +14,52 @@ Native Rust speech synthesis for Kale TTS models, built on Candle. The executabl
 
 Kale labels the Tiny and Nano releases as drafts. This project does not claim equivalence to Kale's reference pipeline or a speedup over it. See [performance notes](docs/performance.md) for current measurements and the repeatable comparison plan.
 
-## Install and use
+## Install
+
+Install the CPU build with Homebrew, apt, or pacman. The model weights download
+to your user cache the first time you run a command.
+
+### Homebrew
+
+macOS Apple Silicon and Linux:
+
+```sh
+brew tap apiplant/tap
+brew install apiplant/tap/kale-tts
+```
+
+### Debian and Ubuntu
+
+Add the signed ApiPlant apt repository once, then install:
+
+```sh
+curl -fsSL https://apt.apiplant.com/apiplant-archive-keyring.gpg | sudo tee /usr/share/keyrings/apiplant.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/apiplant.gpg] https://apt.apiplant.com stable main' | sudo tee /etc/apt/sources.list.d/apiplant.list >/dev/null
+sudo apt update
+sudo apt install kale-tts
+```
+
+On Linux x86_64 with a compatible NVIDIA driver and CUDA 12.1 runtime, install
+`kale-tts-cuda` instead.
+
+### Arch Linux
+
+Add the signed ApiPlant pacman repository once, then install:
+
+```sh
+curl -fsSL https://apiplant.github.io/pacman/apiplant.gpg -o /tmp/apiplant.gpg
+keyid=$(gpg --show-keys --with-colons /tmp/apiplant.gpg | awk -F: '/^pub:/ {print $5; exit}')
+sudo pacman-key --add /tmp/apiplant.gpg
+sudo pacman-key --finger "$keyid" && sudo pacman-key --lsign-key "$keyid"
+printf '\n[apiplant]\nSigLevel = Required DatabaseOptional\nServer = https://apiplant.github.io/pacman/$arch\n' | sudo tee -a /etc/pacman.conf >/dev/null
+sudo pacman -Sy kale-tts
+```
+
+The Arch CUDA package is `kale-tts-cuda`; use it with a compatible NVIDIA
+driver and CUDA runtime. CPU and CUDA release archives are also available on
+the [GitHub releases page](https://github.com/apiplant/kale-tts-rs/releases).
+
+## Build from source and use
 
 Build the SolidJS bundle first so Cargo can embed it into the executable:
 

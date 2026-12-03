@@ -5,7 +5,7 @@ Priority: optional
 Architecture: amd64
 Maintainer: ApiPlant <releases@apiplant.com>
 Installed-Size: @INSTALLED_SIZE@
-Depends: libc6 (>= 2.35), libcuda1
+Depends: libc6 (>= 2.35), libcuda1, cuda-libraries-12-1
 Conflicts: kale-tts
 Replaces: kale-tts
 Provides: kale-tts
